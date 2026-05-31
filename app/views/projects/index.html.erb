@@ -1,0 +1,31 @@
+<% content_for :title, "Projects" %>
+
+<section class="space-y-8">
+  <div class="flex items-center justify-between gap-4">
+    <div>
+      <h1 class="text-3xl font-semibold tracking-tight text-white">Projects</h1>
+      <p class="mt-2 text-sm text-slate-400">Group monitors by app, site, or client system.</p>
+    </div>
+    <%= link_to "New project", new_project_path, class: "rounded-full bg-cyan-400 px-4 py-2 font-medium text-slate-950 transition hover:bg-cyan-300" %>
+  </div>
+
+  <% if @projects.any? %>
+    <div class="grid gap-4 md:grid-cols-2">
+      <% @projects.each do |project| %>
+        <article class="rounded-3xl border border-slate-800 bg-slate-900/80 p-6">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <h2 class="text-xl font-semibold text-white"><%= link_to project.name, project, class: "hover:text-cyan-300" %></h2>
+              <p class="mt-3 text-sm text-slate-400"><%= project.description.presence || "No description yet." %></p>
+            </div>
+            <span class="rounded-full border border-slate-700 px-3 py-1 text-xs text-slate-300"><%= pluralize(project.monitors.count, "monitor") %></span>
+          </div>
+        </article>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="rounded-3xl border border-dashed border-slate-700 bg-slate-900/50 p-8 text-sm text-slate-400">
+      No projects yet. Create your first project to start tracking endpoints.
+    </div>
+  <% end %>
+</section>

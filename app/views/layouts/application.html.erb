@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title><%= content_for(:title) || "PulseGuard" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="PulseGuard">
+    <meta name="mobile-web-app-capable" content="yes">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= yield :head %>
+
+    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
+    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
+
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+
+    <%# Includes all stylesheet files in app/assets/stylesheets %>
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body class="min-h-screen bg-slate-950 text-slate-100">
+    <div class="mx-auto flex min-h-screen max-w-6xl flex-col px-6 py-8">
+      <header class="mb-8 flex flex-col gap-4 rounded-3xl border border-slate-800 bg-slate-900/80 p-6 shadow-2xl shadow-slate-950/40 md:flex-row md:items-center md:justify-between">
+        <div>
+          <%= link_to "PulseGuard", authenticated? ? dashboard_path : login_path, class: "text-2xl font-semibold tracking-tight text-cyan-300" %>
+          <p class="mt-2 text-sm text-slate-400">Monitor websites and APIs with a clean Rails-first workflow.</p>
+        </div>
+
+        <nav class="flex items-center gap-3 text-sm">
+          <% if authenticated? %>
+            <span class="rounded-full border border-slate-700 px-3 py-2 text-slate-300"><%= current_user.email %></span>
+            <%= link_to "Dashboard", dashboard_path, class: "rounded-full border border-slate-700 px-4 py-2 text-slate-200 transition hover:border-cyan-400 hover:text-cyan-200" %>
+            <%= link_to "Projects", projects_path, class: "rounded-full border border-slate-700 px-4 py-2 text-slate-200 transition hover:border-cyan-400 hover:text-cyan-200" %>
+            <%= button_to "Log out", logout_path, method: :delete, class: "rounded-full bg-cyan-400 px-4 py-2 font-medium text-slate-950 transition hover:bg-cyan-300" %>
+          <% else %>
+            <%= link_to "Log in", login_path, class: "rounded-full border border-slate-700 px-4 py-2 text-slate-200 transition hover:border-cyan-400 hover:text-cyan-200" %>
+            <%= link_to "Create account", sign_up_path, class: "rounded-full bg-cyan-400 px-4 py-2 font-medium text-slate-950 transition hover:bg-cyan-300" %>
+          <% end %>
+        </nav>
+      </header>
+
+      <% if flash.any? %>
+        <div class="mb-6 space-y-3">
+          <% flash.each do |type, message| %>
+            <% tone = type.to_s == "alert" ? "border-rose-500/40 bg-rose-500/10 text-rose-100" : "border-emerald-500/40 bg-emerald-500/10 text-emerald-100" %>
+            <div class="rounded-2xl border px-4 py-3 text-sm <%= tone %>"><%= message %></div>
+          <% end %>
+        </div>
+      <% end %>
+
+      <main class="flex-1">
+        <%= yield %>
+      </main>
+
+      <footer class="mt-8 border-t border-slate-800 pt-4 text-sm text-slate-500">
+        First milestone: auth, projects, monitors, and manual checks.
+      </footer>
+    </div>
+  </body>
+</html>

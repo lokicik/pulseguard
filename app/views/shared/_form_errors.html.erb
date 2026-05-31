@@ -1,0 +1,10 @@
+<% if object.errors.any? %>
+  <div class="mb-6 rounded-2xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-100">
+    <p class="font-medium">Please fix the following:</p>
+    <ul class="mt-2 list-disc space-y-1 pl-5">
+      <% object.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>

@@ -1,0 +1,13 @@
+recent_success:
+  monitor: house_royale_api
+  status: success
+  status_code: 200
+  response_time_ms: 120
+  checked_at: <%= 1.hour.ago %>
+
+recent_failure:
+  monitor: outsider_api
+  status: failure
+  status_code: 500
+  response_time_ms: 450
+  checked_at: <%= 2.hours.ago %>

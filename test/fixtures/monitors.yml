@@ -1,0 +1,17 @@
+house_royale_api:
+  project: house_royale
+  name: House Royale API
+  url: https://houseroyale.fun/api/health
+  method: GET
+  expected_status: 200
+  timeout_seconds: 5
+  status: pending
+
+outsider_api:
+  project: outsider_project
+  name: Outsider API
+  url: https://example.com/health
+  method: GET
+  expected_status: 200
+  timeout_seconds: 5
+  status: pending

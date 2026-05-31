@@ -1,0 +1,71 @@
+<% content_for :title, @monitor.name %>
+
+<section class="space-y-8">
+  <div class="flex flex-col gap-4 rounded-3xl border border-slate-800 bg-slate-900/80 p-6 md:flex-row md:items-start md:justify-between">
+    <div>
+      <p class="text-sm uppercase tracking-[0.2em] text-slate-500"><%= @project.name %></p>
+      <h1 class="mt-2 text-3xl font-semibold tracking-tight text-white"><%= @monitor.name %></h1>
+      <p class="mt-3 break-all text-sm text-slate-400"><%= @monitor.url %></p>
+    </div>
+
+    <div class="flex flex-wrap gap-3">
+      <%= button_to "Run check now", run_check_project_monitor_path(@project, @monitor), method: :post, class: "rounded-full bg-cyan-400 px-4 py-2 font-medium text-slate-950 transition hover:bg-cyan-300" %>
+      <%= link_to "Edit", edit_project_monitor_path(@project, @monitor), class: "rounded-full border border-slate-700 px-4 py-2 text-slate-200 transition hover:border-cyan-400 hover:text-cyan-200" %>
+      <%= button_to "Delete", project_monitor_path(@project, @monitor), method: :delete, data: { turbo_confirm: "Delete this monitor?" }, class: "rounded-full border border-rose-500/40 px-4 py-2 text-rose-200 transition hover:bg-rose-500/10" %>
+    </div>
+  </div>
+
+  <div class="grid gap-4 md:grid-cols-4">
+    <div class="rounded-3xl border border-slate-800 bg-slate-900/80 p-5">
+      <p class="text-sm text-slate-400">Current status</p>
+      <span class="mt-3 inline-flex rounded-full border px-3 py-1 text-xs font-medium uppercase tracking-wide <%= badge_classes_for(@monitor.status) %>"><%= @monitor.status.humanize %></span>
+    </div>
+    <div class="rounded-3xl border border-slate-800 bg-slate-900/80 p-5">
+      <p class="text-sm text-slate-400">Expected status</p>
+      <p class="mt-3 text-3xl font-semibold text-white"><%= @monitor.expected_status %></p>
+    </div>
+    <div class="rounded-3xl border border-slate-800 bg-slate-900/80 p-5">
+      <p class="text-sm text-slate-400">Last checked</p>
+      <p class="mt-3 text-sm font-medium text-white"><%= @monitor.last_checked_at ? @monitor.last_checked_at.strftime("%Y-%m-%d %H:%M") : "Never" %></p>
+    </div>
+    <div class="rounded-3xl border border-slate-800 bg-slate-900/80 p-5">
+      <p class="text-sm text-slate-400">Last response</p>
+      <p class="mt-3 text-3xl font-semibold text-white"><%= @latest_check_result&.response_time_ms ? "#{@latest_check_result.response_time_ms}ms" : "N/A" %></p>
+    </div>
+  </div>
+
+  <section class="rounded-3xl border border-slate-800 bg-slate-900/80 p-6">
+    <h2 class="text-xl font-semibold text-white">Recent check results</h2>
+
+    <% if @recent_check_results.any? %>
+      <div class="mt-4 overflow-x-auto">
+        <table class="min-w-full divide-y divide-slate-800 text-left text-sm">
+          <thead class="text-slate-500">
+            <tr>
+              <th class="pb-3 pr-4 font-medium">Checked at</th>
+              <th class="pb-3 pr-4 font-medium">Result</th>
+              <th class="pb-3 pr-4 font-medium">Status code</th>
+              <th class="pb-3 pr-4 font-medium">Response time</th>
+              <th class="pb-3 font-medium">Error</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-900/80 text-slate-200">
+            <% @recent_check_results.each do |result| %>
+              <tr>
+                <td class="py-3 pr-4"><%= result.checked_at.strftime("%Y-%m-%d %H:%M:%S") %></td>
+                <td class="py-3 pr-4">
+                  <span class="rounded-full border px-3 py-1 text-xs font-medium uppercase tracking-wide <%= badge_classes_for(result.status) %>"><%= result.status.humanize %></span>
+                </td>
+                <td class="py-3 pr-4"><%= result.status_code || "N/A" %></td>
+                <td class="py-3 pr-4"><%= result.response_time_ms ? "#{result.response_time_ms}ms" : "N/A" %></td>
+                <td class="py-3"><%= result.error_message.presence || "-" %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <p class="mt-4 text-sm text-slate-400">This monitor has no recorded checks yet.</p>
+    <% end %>
+  </section>
+</section>

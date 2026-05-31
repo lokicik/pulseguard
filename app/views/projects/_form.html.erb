@@ -1,0 +1,18 @@
+<%= form_with model: @project, class: "space-y-5" do |form| %>
+  <%= render "shared/form_errors", object: @project %>
+
+  <div>
+    <%= form.label :name, class: "mb-2 block text-sm font-medium text-slate-200" %>
+    <%= form.text_field :name, required: true, autofocus: true, class: "w-full rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100 outline-none transition focus:border-cyan-400" %>
+  </div>
+
+  <div>
+    <%= form.label :description, class: "mb-2 block text-sm font-medium text-slate-200" %>
+    <%= form.text_area :description, rows: 4, class: "w-full rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100 outline-none transition focus:border-cyan-400" %>
+  </div>
+
+  <div class="flex items-center gap-3">
+    <%= form.submit class: "rounded-full bg-cyan-400 px-4 py-2 font-medium text-slate-950 transition hover:bg-cyan-300" %>
+    <%= link_to "Cancel", @project.persisted? ? @project : projects_path, class: "text-sm font-medium text-slate-400 hover:text-slate-200" %>
+  </div>
+<% end %>

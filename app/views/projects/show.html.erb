@@ -1,0 +1,69 @@
+<% content_for :title, @project.name %>
+
+<section class="space-y-8">
+  <div class="flex flex-col gap-4 rounded-3xl border border-slate-800 bg-slate-900/80 p-6 md:flex-row md:items-start md:justify-between">
+    <div>
+      <p class="text-sm uppercase tracking-[0.2em] text-slate-500">Project</p>
+      <h1 class="mt-2 text-3xl font-semibold tracking-tight text-white"><%= @project.name %></h1>
+      <p class="mt-3 max-w-2xl text-sm text-slate-400"><%= @project.description.presence || "No description yet." %></p>
+    </div>
+    <div class="flex gap-3">
+      <%= link_to "Add monitor", new_project_monitor_path(@project), class: "rounded-full bg-cyan-400 px-4 py-2 font-medium text-slate-950 transition hover:bg-cyan-300" %>
+      <%= link_to "Edit", edit_project_path(@project), class: "rounded-full border border-slate-700 px-4 py-2 text-slate-200 transition hover:border-cyan-400 hover:text-cyan-200" %>
+      <%= button_to "Delete", @project, method: :delete, data: { turbo_confirm: "Delete this project and all monitors?" }, class: "rounded-full border border-rose-500/40 px-4 py-2 text-rose-200 transition hover:bg-rose-500/10" %>
+    </div>
+  </div>
+
+  <div class="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+    <section class="rounded-3xl border border-slate-800 bg-slate-900/80 p-6">
+      <div class="mb-4 flex items-center justify-between">
+        <h2 class="text-xl font-semibold text-white">Monitors</h2>
+        <span class="rounded-full border border-slate-700 px-3 py-1 text-xs text-slate-300"><%= pluralize(@monitors.count, "monitor") %></span>
+      </div>
+
+      <% if @monitors.any? %>
+        <div class="space-y-4">
+          <% @monitors.each do |monitor| %>
+            <article class="rounded-2xl border border-slate-800 bg-slate-950/70 p-4">
+              <div class="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
+                <div>
+                  <h3 class="text-lg font-medium text-white"><%= link_to monitor.name, project_monitor_path(@project, monitor), class: "hover:text-cyan-300" %></h3>
+                  <p class="mt-2 break-all text-sm text-slate-400"><%= monitor.url %></p>
+                </div>
+                <span class="rounded-full border px-3 py-1 text-xs font-medium uppercase tracking-wide <%= badge_classes_for(monitor.status) %>"><%= monitor.status.humanize %></span>
+              </div>
+            </article>
+          <% end %>
+        </div>
+      <% else %>
+        <p class="text-sm text-slate-400">No monitors yet. Add one to begin checking an endpoint.</p>
+      <% end %>
+    </section>
+
+    <section class="rounded-3xl border border-slate-800 bg-slate-900/80 p-6">
+      <h2 class="text-xl font-semibold text-white">Recent check results</h2>
+
+      <% if @recent_check_results.any? %>
+        <div class="mt-4 space-y-3">
+          <% @recent_check_results.each do |result| %>
+            <article class="rounded-2xl border border-slate-800 bg-slate-950/70 p-4">
+              <div class="flex items-center justify-between gap-3">
+                <p class="font-medium text-white"><%= link_to result.monitor.name, project_monitor_path(@project, result.monitor), class: "hover:text-cyan-300" %></p>
+                <span class="rounded-full border px-3 py-1 text-xs font-medium uppercase tracking-wide <%= badge_classes_for(result.status) %>"><%= result.status.humanize %></span>
+              </div>
+              <p class="mt-3 text-sm text-slate-300">
+                <%= result.status_code ? "HTTP #{result.status_code}" : result.error_message.presence || "No status code returned" %>
+                <% if result.response_time_ms %>
+                  | <%= result.response_time_ms %>ms
+                <% end %>
+              </p>
+              <p class="mt-1 text-xs text-slate-500"><%= result.checked_at.strftime("%Y-%m-%d %H:%M") %></p>
+            </article>
+          <% end %>
+        </div>
+      <% else %>
+        <p class="mt-4 text-sm text-slate-400">No checks have run for this project yet.</p>
+      <% end %>
+    </section>
+  </div>
+</section>

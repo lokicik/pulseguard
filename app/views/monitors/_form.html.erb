@@ -1,0 +1,35 @@
+<%= form_with model: @monitor, url: (@monitor.persisted? ? project_monitor_path(@project, @monitor) : project_monitors_path(@project)), class: "space-y-5" do |form| %>
+  <%= render "shared/form_errors", object: @monitor %>
+
+  <div>
+    <%= form.label :name, class: "mb-2 block text-sm font-medium text-slate-200" %>
+    <%= form.text_field :name, required: true, autofocus: true, class: "w-full rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100 outline-none transition focus:border-cyan-400" %>
+  </div>
+
+  <div>
+    <%= form.label :url, class: "mb-2 block text-sm font-medium text-slate-200" %>
+    <%= form.url_field :url, required: true, placeholder: "https://api.example.com/health", class: "w-full rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100 outline-none transition focus:border-cyan-400" %>
+  </div>
+
+  <div class="grid gap-5 md:grid-cols-3">
+    <div>
+      <%= form.label :method, class: "mb-2 block text-sm font-medium text-slate-200" %>
+      <%= form.select :method, options_for_select(EndpointMonitor::HTTP_METHODS, @monitor[:method]), {}, class: "w-full rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100 outline-none transition focus:border-cyan-400" %>
+    </div>
+
+    <div>
+      <%= form.label :expected_status, class: "mb-2 block text-sm font-medium text-slate-200" %>
+      <%= form.number_field :expected_status, min: 100, max: 599, required: true, class: "w-full rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100 outline-none transition focus:border-cyan-400" %>
+    </div>
+
+    <div>
+      <%= form.label :timeout_seconds, class: "mb-2 block text-sm font-medium text-slate-200" %>
+      <%= form.number_field :timeout_seconds, min: 1, required: true, class: "w-full rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100 outline-none transition focus:border-cyan-400" %>
+    </div>
+  </div>
+
+  <div class="flex items-center gap-3">
+    <%= form.submit class: "rounded-full bg-cyan-400 px-4 py-2 font-medium text-slate-950 transition hover:bg-cyan-300" %>
+    <%= link_to "Cancel", @monitor.persisted? ? project_monitor_path(@project, @monitor) : @project, class: "text-sm font-medium text-slate-400 hover:text-slate-200" %>
+  </div>
+<% end %>

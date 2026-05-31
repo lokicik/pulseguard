@@ -1,0 +1,9 @@
+house_royale:
+  user: lokman
+  name: House Royale
+  description: Production health checks
+
+outsider_project:
+  user: outsider
+  name: Outsider Project
+  description: Not visible to Lokman
