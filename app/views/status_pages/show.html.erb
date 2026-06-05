@@ -1,0 +1,52 @@
+<% content_for :title, "#{@project.name} — Status" %>
+
+<div class="mb-8">
+  <h1 class="text-3xl font-semibold tracking-tight text-white"><%= @project.name %></h1>
+  <% if @project.description.present? %>
+    <p class="mt-2 text-sm text-slate-400"><%= @project.description %></p>
+  <% end %>
+</div>
+
+<% all_up = @monitors.all?(&:up?) %>
+<div class="mb-6 rounded-3xl border p-5 <%= all_up ? 'border-emerald-500/40 bg-emerald-500/10' : 'border-rose-500/40 bg-rose-500/10' %>">
+  <div class="flex items-center gap-3">
+    <span class="inline-block h-3 w-3 rounded-full <%= all_up ? 'bg-emerald-400' : 'bg-rose-400' %>"></span>
+    <p class="font-medium <%= all_up ? 'text-emerald-100' : 'text-rose-100' %>">
+      <%= all_up ? "All systems operational" : "One or more systems are experiencing issues" %>
+    </p>
+  </div>
+</div>
+
+<div class="space-y-3">
+  <% @monitors.each do |monitor| %>
+    <% dot_color = monitor.up? ? "bg-emerald-400" : monitor.down? ? "bg-rose-400" : "bg-amber-400" %>
+    <div class="flex items-center justify-between rounded-2xl border border-slate-800 bg-slate-900/80 p-5">
+      <div class="flex items-center gap-4">
+        <span class="inline-block h-3 w-3 flex-shrink-0 rounded-full <%= dot_color %>"></span>
+        <div>
+          <p class="font-medium text-white"><%= monitor.name %></p>
+          <p class="text-xs text-slate-500">
+            Last checked: <%= monitor.last_checked_at&.strftime("%Y-%m-%d %H:%M UTC") || "Never" %>
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-4">
+        <% uptime = monitor.uptime_percentage(:day) %>
+        <% if uptime %>
+          <div class="text-right">
+            <p class="text-sm font-medium text-white"><%= uptime %>%</p>
+            <p class="text-xs text-slate-500">24h uptime</p>
+          </div>
+        <% end %>
+        <span class="rounded-full border px-3 py-1 text-xs font-medium uppercase tracking-wide <%= badge_classes_for(monitor.status) %>">
+          <%= monitor.status.humanize %>
+        </span>
+      </div>
+    </div>
+  <% end %>
+
+  <% if @monitors.empty? %>
+    <p class="text-sm text-slate-400">No monitors configured for this project.</p>
+  <% end %>
+</div>

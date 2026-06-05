@@ -14,6 +14,10 @@ Rails.application.routes.draw do
   resources :projects do
     resources :monitors do
       post :run_check, on: :member
+      patch :pause, on: :member
+      patch :resume, on: :member
     end
   end
+
+  get "/status/:token", to: "status_pages#show", as: :status_page
 end

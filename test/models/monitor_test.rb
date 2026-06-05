@@ -15,10 +15,15 @@ class MonitorTest < ActiveSupport::TestCase
     assert_includes monitor.errors[:url], "must be a valid http or https URL"
   end
 
-  test "restricts method to get for the first milestone" do
+  test "accepts all supported http methods" do
     monitor = monitors(:house_royale_api)
-    monitor[:method] = "POST"
 
+    %w[GET POST PUT PATCH DELETE HEAD].each do |http_method|
+      monitor[:method] = http_method
+      assert monitor.valid?, "Expected #{http_method} to be valid, got: #{monitor.errors.full_messages}"
+    end
+
+    monitor[:method] = "BREW"
     assert_not monitor.valid?
     assert_includes monitor.errors[:method], "is not included in the list"
   end

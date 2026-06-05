@@ -1,0 +1,11 @@
+Monitor Down: <%= @monitor.name %>
+
+Your monitor "<%= @monitor.name %>" in project "<%= @project.name %>" is DOWN.
+
+URL: <%= @monitor.url %>
+Detected at: <%= @monitor.last_failure_at&.strftime("%Y-%m-%d %H:%M UTC") || Time.current.strftime("%Y-%m-%d %H:%M UTC") %>
+Project: <%= @project.name %>
+
+View monitor: <%= project_monitor_url(@project, @monitor) %>
+
+You are receiving this because alert notifications are enabled for this monitor.

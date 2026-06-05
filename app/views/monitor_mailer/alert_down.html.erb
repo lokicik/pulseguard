@@ -1,0 +1,26 @@
+<h2>🚨 Monitor Down: <%= @monitor.name %></h2>
+
+<p>Your monitor <strong><%= @monitor.name %></strong> in project <strong><%= @project.name %></strong> is <strong>DOWN</strong>.</p>
+
+<table style="border-collapse: collapse; margin: 16px 0;">
+  <tr>
+    <td style="padding: 6px 12px 6px 0; color: #6b7280; font-weight: 500;">URL</td>
+    <td style="padding: 6px 0;"><%= @monitor.url %></td>
+  </tr>
+  <tr>
+    <td style="padding: 6px 12px 6px 0; color: #6b7280; font-weight: 500;">Detected at</td>
+    <td style="padding: 6px 0;"><%= @monitor.last_failure_at&.strftime("%Y-%m-%d %H:%M UTC") || Time.current.strftime("%Y-%m-%d %H:%M UTC") %></td>
+  </tr>
+  <tr>
+    <td style="padding: 6px 12px 6px 0; color: #6b7280; font-weight: 500;">Project</td>
+    <td style="padding: 6px 0;"><%= @project.name %></td>
+  </tr>
+</table>
+
+<p>
+  <a href="<%= project_monitor_url(@project, @monitor) %>" style="display: inline-block; background: #06b6d4; color: #0f172a; padding: 10px 20px; border-radius: 9999px; text-decoration: none; font-weight: 600;">
+    View Monitor
+  </a>
+</p>
+
+<p style="color: #6b7280; font-size: 12px;">You are receiving this because alert notifications are enabled for this monitor. You can disable them in the monitor settings.</p>

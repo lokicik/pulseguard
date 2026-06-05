@@ -11,20 +11,62 @@
     <%= form.url_field :url, required: true, placeholder: "https://api.example.com/health", class: "w-full rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100 outline-none transition focus:border-cyan-400" %>
   </div>
 
-  <div class="grid gap-5 md:grid-cols-3">
-    <div>
-      <%= form.label :method, class: "mb-2 block text-sm font-medium text-slate-200" %>
-      <%= form.select :method, options_for_select(EndpointMonitor::HTTP_METHODS, @monitor[:method]), {}, class: "w-full rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100 outline-none transition focus:border-cyan-400" %>
+  <div data-controller="monitor-form">
+    <div class="grid gap-5 md:grid-cols-3">
+      <div>
+        <%= form.label :method, class: "mb-2 block text-sm font-medium text-slate-200" %>
+        <%= form.select :method,
+              options_for_select(EndpointMonitor::HTTP_METHODS, @monitor[:method]),
+              {},
+              class: "w-full rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100 outline-none transition focus:border-cyan-400",
+              "data-monitor-form-target": "methodSelect",
+              "data-action": "change->monitor-form#toggleBodyFields" %>
+      </div>
+
+      <div>
+        <%= form.label :expected_status, class: "mb-2 block text-sm font-medium text-slate-200" %>
+        <%= form.number_field :expected_status, min: 100, max: 599, required: true, class: "w-full rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100 outline-none transition focus:border-cyan-400" %>
+      </div>
+
+      <div>
+        <%= form.label :timeout_seconds, class: "mb-2 block text-sm font-medium text-slate-200" %>
+        <%= form.number_field :timeout_seconds, min: 1, required: true, class: "w-full rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100 outline-none transition focus:border-cyan-400" %>
+      </div>
     </div>
 
+    <div class="mt-5 hidden space-y-5" data-monitor-form-target="bodyFields">
+      <div>
+        <%= form.label :request_body, "Request body", class: "mb-2 block text-sm font-medium text-slate-200" %>
+        <%= form.text_area :request_body, rows: 4, placeholder: '{"key": "value"}', class: "w-full rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 font-mono text-sm text-slate-100 outline-none transition focus:border-cyan-400" %>
+      </div>
+
+      <div>
+        <%= form.label :request_headers, "Request headers (JSON)", class: "mb-2 block text-sm font-medium text-slate-200" %>
+        <%= form.text_area :request_headers,
+              value: (@monitor.request_headers.present? ? JSON.pretty_generate(@monitor.request_headers) : nil),
+              rows: 3,
+              placeholder: '{"Content-Type": "application/json", "Authorization": "Bearer token"}',
+              class: "w-full rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 font-mono text-sm text-slate-100 outline-none transition focus:border-cyan-400" %>
+        <p class="mt-1 text-xs text-slate-500">Enter headers as a JSON object.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid gap-5 md:grid-cols-2">
     <div>
-      <%= form.label :expected_status, class: "mb-2 block text-sm font-medium text-slate-200" %>
-      <%= form.number_field :expected_status, min: 100, max: 599, required: true, class: "w-full rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100 outline-none transition focus:border-cyan-400" %>
+      <%= form.label :check_interval_minutes, "Check interval", class: "mb-2 block text-sm font-medium text-slate-200" %>
+      <%= form.select :check_interval_minutes,
+            options_for_select(
+              EndpointMonitor::INTERVAL_OPTIONS.map { |m| ["Every #{m} minute#{'s' if m > 1}", m] },
+              @monitor.check_interval_minutes
+            ),
+            {},
+            class: "w-full rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100 outline-none transition focus:border-cyan-400" %>
     </div>
 
-    <div>
-      <%= form.label :timeout_seconds, class: "mb-2 block text-sm font-medium text-slate-200" %>
-      <%= form.number_field :timeout_seconds, min: 1, required: true, class: "w-full rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100 outline-none transition focus:border-cyan-400" %>
+    <div class="flex items-center gap-3 pt-8">
+      <%= form.check_box :alert_on_failure, class: "h-4 w-4 rounded border-slate-600 bg-slate-950 text-cyan-400 focus:ring-cyan-400" %>
+      <%= form.label :alert_on_failure, "Send email alert on failure", class: "text-sm font-medium text-slate-200" %>
     </div>
   </div>
 

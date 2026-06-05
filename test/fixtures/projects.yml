@@ -2,8 +2,10 @@ house_royale:
   user: lokman
   name: House Royale
   description: Production health checks
+  public_token: house_royale_token_abc123
 
 outsider_project:
   user: outsider
   name: Outsider Project
   description: Not visible to Lokman
+  public_token: outsider_project_token_xyz789

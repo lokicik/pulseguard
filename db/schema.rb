@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_30_000400) do
+ActiveRecord::Schema[8.1].define(version: 2026_06_06_000300) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -28,7 +28,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_30_000400) do
     t.index ["status"], name: "index_check_results_on_status"
   end
 
+  create_table "incidents", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.integer "duration_seconds"
+    t.bigint "monitor_id", null: false
+    t.datetime "resolved_at"
+    t.datetime "started_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["monitor_id", "resolved_at"], name: "index_incidents_on_monitor_id_and_resolved_at"
+    t.index ["monitor_id"], name: "index_incidents_on_monitor_id"
+    t.index ["started_at"], name: "index_incidents_on_started_at"
+  end
+
   create_table "monitors", force: :cascade do |t|
+    t.boolean "alert_on_failure", default: true, null: false
+    t.integer "check_interval_minutes", default: 5, null: false
     t.datetime "created_at", null: false
     t.integer "expected_status", default: 200, null: false
     t.datetime "last_checked_at"
@@ -37,6 +51,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_30_000400) do
     t.string "method", default: "GET", null: false
     t.string "name", null: false
     t.bigint "project_id", null: false
+    t.text "request_body"
+    t.jsonb "request_headers"
     t.string "status", default: "pending", null: false
     t.integer "timeout_seconds", default: 5, null: false
     t.datetime "updated_at", null: false
@@ -49,8 +65,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_30_000400) do
     t.datetime "created_at", null: false
     t.text "description"
     t.string "name", null: false
+    t.string "public_token"
     t.datetime "updated_at", null: false
     t.bigint "user_id", null: false
+    t.index ["public_token"], name: "index_projects_on_public_token", unique: true
     t.index ["user_id"], name: "index_projects_on_user_id"
   end
 
@@ -63,6 +81,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_30_000400) do
   end
 
   add_foreign_key "check_results", "monitors"
+  add_foreign_key "incidents", "monitors"
   add_foreign_key "monitors", "projects"
   add_foreign_key "projects", "users"
 end
